@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Employee {
+  id            String          @id @default(cuid())
+  employeeId    String          @unique
+  fullName      String
+  role          String
+  department    String
+  employmentType String
+  phone         String
+  email         String          @unique
+  joinDate      DateTime
+  baseSalary    Int
+  leaveBalance  Int             @default(18)
+  status        String          @default("Active")
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  attendance    Attendance[]
+  leaveRequests LeaveRequest[]
+
+  @@index([department])
+  @@index([status])
+}
+
+model Attendance {
+  id         String   @id @default(cuid())
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  date       DateTime
+  status     String   @default("Present")
+  checkIn    String?
+  checkOut   String?
+  site       String?
+  note       String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([employeeId, date])
+  @@index([date])
+  @@index([status])
+}
+
+model LeaveRequest {
+  id         String    @id @default(cuid())
+  employeeId String
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType  String
+  startDate  DateTime
+  endDate    DateTime
+  days       Int
+  reason     String
+  status     String    @default("Pending")
+  createdAt  DateTime  @default(now())
+  decidedAt  DateTime?
+
+  @@index([status])
+  @@index([employeeId])
+  @@index([startDate])
+}
